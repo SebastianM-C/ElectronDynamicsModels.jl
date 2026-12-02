@@ -2,7 +2,7 @@
 
 julia_version = "1.12.7"
 manifest_format = "2.0"
-project_hash = "4d1b2e7c35a69a91bfd01dad3316e1e38eaade4e"
+project_hash = "a40ff36bbff6f373b85a497792fd847da3fd8f4f"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -687,32 +687,6 @@ version = "4.19.4"
 
     [deps.DiffEqCallbacks.weakdeps]
     Functors = "d9f16b24-f501-4c13-a1f2-28368ffc5196"
-
-[[deps.DiffEqGPU]]
-deps = ["Adapt", "ChainRulesCore", "CommonSolve", "DiffEqBase", "Distributed", "DocStringExtensions", "EnzymeCore", "ForwardDiff", "GPUArraysCore", "KernelAbstractions", "LinearAlgebra", "LinearSolve", "MuladdMacro", "Parameters", "PrecompileTools", "Random", "RecursiveArrayTools", "SciMLBase", "SciMLPublic", "Setfield", "SimpleDiffEq", "SimpleNonlinearSolve", "StaticArrays", "StaticArraysCore", "TOML", "UnPack", "ZygoteRules"]
-git-tree-sha1 = "90f688f503b3d3dd004c640c279e96515e69703e"
-uuid = "071ae1c0-96b5-11e9-1965-c90190d839ea"
-version = "3.21.3"
-
-    [deps.DiffEqGPU.extensions]
-    AMDGPUExt = ["AMDGPU"]
-    CUDAExt = ["CUDA"]
-    EnzymeExt = "Enzyme"
-    JLArraysExt = ["JLArrays"]
-    MetalExt = ["Metal"]
-    ModelingToolkitBaseExt = ["ModelingToolkitBase"]
-    OpenCLExt = ["OpenCL"]
-    oneAPIExt = ["oneAPI"]
-
-    [deps.DiffEqGPU.weakdeps]
-    AMDGPU = "21141c5a-9bdb-4563-92ae-f87d6854732e"
-    CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
-    Enzyme = "7da242da-08ed-463a-9acd-ee780be4f1d9"
-    JLArrays = "27aeb0d3-9eb9-45fb-866b-73c2ecf80fcb"
-    Metal = "dde4c033-4e86-420c-a63e-0dd931031962"
-    ModelingToolkitBase = "7771a370-6774-4173-bd38-47e70ca0b839"
-    OpenCL = "08131aa3-fb12-5dee-8b74-c09406e224a2"
-    oneAPI = "8f75cd03-7ff8-4ecb-9b8f-daf728133b1b"
 
 [[deps.DiffResults]]
 deps = ["StaticArraysCore"]
@@ -2271,12 +2245,6 @@ git-tree-sha1 = "1912a9f1b9ca55005b03ba075f8e19993583e237"
 uuid = "36c8627f-9965-5494-a995-c6b170f724f3"
 version = "1.58.2+0"
 
-[[deps.Parameters]]
-deps = ["OrderedCollections", "UnPack"]
-git-tree-sha1 = "0ed04c372da78ff5b98e35e3bd4f4ca9931299cc"
-uuid = "d96e819e-fc66-5662-9728-84c9c7592b0a"
-version = "0.13.1"
-
 [[deps.Parsers]]
 deps = ["Dates", "PrecompileTools"]
 git-tree-sha1 = "663e8b48b789916221e0765393b289ca6c88f24e"
@@ -2751,12 +2719,6 @@ deps = ["Statistics"]
 git-tree-sha1 = "3949ad92e1c9d2ff0cd4a1317d5ecbba682f4b92"
 uuid = "73760f76-fbc4-59ce-8f25-708e95d2df96"
 version = "0.4.1"
-
-[[deps.SimpleDiffEq]]
-deps = ["DiffEqBase", "FastBroadcast", "LinearAlgebra", "MuladdMacro", "Parameters", "PrecompileTools", "RecursiveArrayTools", "Reexport", "SciMLBase", "StaticArrays"]
-git-tree-sha1 = "84d8981b3e1893fecb451afbb3a0e47aed9ca6b8"
-uuid = "05bca326-078c-5bf0-a5bf-ce7c7982d7fd"
-version = "1.18.0"
 
 [[deps.SimpleNonlinearSolve]]
 deps = ["ADTypes", "ArrayInterface", "BracketingNonlinearSolve", "CommonSolve", "ConcreteStructs", "DifferentiationInterface", "FastClosures", "FiniteDiff", "ForwardDiff", "LineSearch", "LinearAlgebra", "MaybeInplace", "NonlinearSolveBase", "PrecompileTools", "Reexport", "SciMLBase", "SciMLLogging", "Setfield", "StaticArraysCore"]
@@ -3278,12 +3240,6 @@ deps = ["Artifacts", "JLLWrappers", "Libdl"]
 git-tree-sha1 = "446b23e73536f84e8037f5dce465e92275f6a308"
 uuid = "3161d3a3-bdf6-5164-811a-617609db77b4"
 version = "1.5.7+1"
-
-[[deps.ZygoteRules]]
-deps = ["ChainRulesCore", "MacroTools"]
-git-tree-sha1 = "c6a86c133861234450ab260dee01b42abd604095"
-uuid = "700de1a5-db45-46bc-99cf-38207098b444"
-version = "0.2.8"
 
 [[deps.cuBLAS]]
 deps = ["Adapt", "BFloat16s", "CEnum", "CUDACore", "CUDA_Runtime_Discovery", "CUDA_Runtime_jll", "GPUArrays", "GPUToolbox", "LLVM", "LinearAlgebra"]
