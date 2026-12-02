@@ -8,12 +8,15 @@
 # leaves the child hung) and the CSV it writes is parsed afterwards (`hw_counters` →
 # scripts/hw_counter_merge.jl). run_cell.sh calls this for a cell carrying EDM_PROFILE=<set>.
 #
-#   bash orchestration/profile_cell.sh <set|"COUNTER …"> <outdir> <tag> [EDM_VAR=val …]
+#   bash orchestration/profile_cell.sh <set|"COUNTER …"|COUNTER,…> <outdir> <tag> [EDM_VAR=val …]
 #
 #   <set>     an intent name from GPUDiagnostics.COUNTER_SETS[vendor] (issue, occupancy, memory,
 #             fp64, l2; the 0.2 names sq_issue / sq_waves / l1_pipe are accepted as aliases) or a
-#             space-separated list of native counter names (one pass: what the hardware can
-#             collect at once — `rocprofv3 --list-avail` / `ncu --query-metrics` name them).
+#             list of native counter names separated by commas and/or whitespace (one pass: what
+#             the hardware can collect at once — `rocprofv3 --list-avail` / `ncu --query-metrics`
+#             name them). Use commas in a campaign recipe: run_cell.sh word-splits a CELLS entry,
+#             so EDM_PROFILE=GRBM_GUI_ACTIVE,SQ_INSTS_VMEM,VmemLatency,SmemLatency survives where a
+#             space-separated list would not.
 #             Device-qualified names (SQ_WAVES:device=0) pass through and are what rocprofv3
 #             needs when it enumerates an unsupported GPU beside the target one
 #   <outdir>  EDM_OUTDIR of the cell; receives run_<tag>.toml and the collector's files:
@@ -74,7 +77,8 @@ echo "[profile] $tag under $tool ($set_or_counters) → $out  (timeout ${PROFILE
     aliases = Dict(:sq_issue => :issue, :sq_waves => :occupancy, :l1_pipe => :memory)  # 0.2 set names
     sym = Symbol(replace(strip(spec), r"^:" => ""))   # no single quotes: this code sits inside a bash single-quoted string
     sym = get(aliases, sym, sym)
-    sel = haskey(COUNTER_SETS[vendor], sym) ? (; set = sym) : (; metrics = String.(split(spec)))
+    # A native list may be comma- and/or whitespace-separated (a CELLS entry cannot carry spaces).
+    sel = haskey(COUNTER_SETS[vendor], sym) ? (; set = sym) : (; metrics = String.(split(spec, r"[\s,]+"; keepempty = false)))
     # rocprofv3 enumerates every GPU the runtime sees; on a host with a second, unsupported
     # part (an integrated GPU beside a workstation card) an unqualified counter set aborts the
     # tool (unordered_map::at). GPUDIAGNOSTICS_COUNTER_DEVICE=N qualifies every name with

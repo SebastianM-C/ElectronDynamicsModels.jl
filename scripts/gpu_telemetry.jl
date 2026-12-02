@@ -26,8 +26,32 @@ using GPUDiagnostics
 const GPU_BASE_COLUMNS = ("power_W" => "power", "compute_util" => "compute_util", "mem_util" => "memory_util",
     "vram_used_B" => "vram_used")
 # The other base columns of every sample (clocks, temperatures, power limit, throttle bitmask —
-# GPUDiagnostics ≥ 0.2) land as `sampler_<column>_<stat>`; anything else is a GPM counter.
+# GPUDiagnostics ≥ 0.2) land as `sampler_<column>_<stat>`, as do the AMD throttler columns below;
+# anything else is an NVIDIA GPM counter.
 const GPU_SAMPLER_COLUMNS = ("sm_clock_MHz", "mem_clock_MHz", "temperature_C", "hotspot_C", "power_limit_W", "throttle_reasons")
+# AMD's throttler state from the amdgpu `gpu_metrics` blob (GPUDiagnostics ≥ 0.4.2): the
+# vendor-independent throttler bitmask, the per-XCD clock spread and the MI300 residency
+# accumulators, plus their reductions (Δresidency / Δaccumulation_counter = AMD's PVIOL / TVIOL).
+# These are sampler readings, not GPM counters (GPM is NVIDIA's), so they land as `sampler_*`.
+const GPU_SAMPLER_AMD_COLUMNS = ("amd_throttle_status", "xcd_clock_min_MHz", "xcd_clock_max_MHz",
+    "throttle_acc_counter", "power_throttle_acc", "thermal_throttle_acc", "hbm_throttle_acc", "vr_throttle_acc",
+    "prochot_acc")
+const GPU_SAMPLER_AMD_FRACTIONS = ("power_violation_fraction", "thermal_violation_fraction",
+    "hbm_thermal_violation_fraction", "vr_thermal_violation_fraction", "prochot_fraction")
+# `power_throttled_fraction` / `thermal_throttled_fraction` come from whichever throttler bitmask
+# the device has. From NVML's they have always been `gpm_*` and stay so (the published NVIDIA
+# manifests keep their keys); from AMD's (`amd_throttle_status`; NVML's column is NaN there) they
+# are `sampler_*`.
+const GPU_THROTTLED_FRACTIONS = ("power_throttled_fraction", "thermal_throttled_fraction")
+# The [gpu] key of a `gpu_telemetry_stats` entry `k` (not a GPU_BASE_COLUMNS one); `amd` = the
+# stats carry the AMD throttler bitmask.
+function gpu_sampler_key(k::AbstractString, amd::Bool)
+    sampler = k == "power_capped_fraction" || k in GPU_SAMPLER_AMD_FRACTIONS ||
+        (amd && k in GPU_THROTTLED_FRACTIONS) ||
+        any(startswith(k, col * "_") for col in GPU_SAMPLER_COLUMNS) ||
+        any(startswith(k, col * "_") for col in GPU_SAMPLER_AMD_COLUMNS)
+    return (sampler ? "sampler_" : "gpm_") * k
+end
 function gpu_manifest_section(backend, backend_name::AbstractString, n_threads::Integer,
         device_count::Integer, telem)
     try
@@ -57,14 +81,11 @@ function gpu_manifest_section(backend, backend_name::AbstractString, n_threads::
                 gpu[key * "_mean"] = st[col * "_mean"]
                 gpu[key * "_peak"] = st[col * "_peak"]
             end
+            amd = haskey(st, "amd_throttle_status_mean")
             for (k, v) in st
                 k in ("samples", "busy_samples") && continue
                 any(startswith(k, col * "_") for (col, _) in GPU_BASE_COLUMNS) && continue
-                if k == "power_capped_fraction" || any(startswith(k, col * "_") for col in GPU_SAMPLER_COLUMNS)
-                    gpu["sampler_" * k] = v
-                else
-                    gpu["gpm_" * k] = v
-                end
+                gpu[gpu_sampler_key(k, amd)] = v
             end
             haskey(gpu, "sampler_power_capped_fraction") && gpu["sampler_power_capped_fraction"] > 0 &&
                 @warn "power-capped for $(round(100 * gpu["sampler_power_capped_fraction"]; digits = 1)) % of the compute-busy samples" sm_clock_busy_median_MHz = get(st, "sm_clock_MHz_busy_median", missing) power_limit_W = get(st, "power_limit_W_mean", missing)
